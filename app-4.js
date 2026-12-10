@@ -14,7 +14,7 @@ function checkTarget(){
 }
 for(const k of ['ageYears','heightCm','estimateWeight','targetWeight'])$(k).addEventListener('input',checkTarget);
 $('adultConfirm').onchange=()=>{if(!$('adultConfirm').checked){store({});load()}else{ store({...config(),adult:true});$('adultFields').hidden=false; }};
-$('saveJourney').onclick=()=>{if(!$('adultConfirm').checked)return;if($('targetWeight').value&&!checkTarget()){$('journeyStatus').textContent='Bitte Zielgewicht überprüfen oder leer lassen.';return;}let c={adult:true};for(const k of fields){if(!$(k).checkValidity()){ $(k).reportValidity();return;}c[k]=k==='phase'?$(k).value:$(k).value===''?null:Number($(k).value);}store(c);$('journeyStatus').textContent='Gespeichert.';};
+$('saveJourney').onclick=()=>{if(!$('adultConfirm').checked)return;if($('targetWeight').value&&!checkTarget()){$('journeyStatus').textContent='Bitte Zielgewicht überprüfen oder leer lassen.';return;}let c={adult:true};for(const k of fields){if(!$(k).checkValidity()){ $(k).reportValidity();return;}c[k]=k==='phase'?$(k).value:$(k).value===''?null:Number($(k).value);}if(!c.targetWeight&&config().targetWeight){for(const k of ['targetProtein','targetCarbs','targetFat']){c[k]=null;$(k).value='';}s.goal=0;$('goal').value='';}store(c);$('journeyStatus').textContent='Gespeichert.';};
 $('estimateBtn').onclick=()=>{
  const out=$('estimateResult'), ids=['ageYears','heightCm','estimateWeight','formulaSex','activity'];
  if(!$('adultConfirm').checked||ids.some(k=>!$(k).value||!$(k).checkValidity())){out.textContent='Bitte Alter, Größe, Gewicht, Formelvariante und Aktivität vollständig eingeben.';return;}
