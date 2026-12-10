@@ -1,0 +1,1 @@
+setTimeout(()=>document.getElementById("splash").hidden=true,1800)
