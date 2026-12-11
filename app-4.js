@@ -2,7 +2,7 @@
 const fields=['targetWeight','targetProtein','targetCarbs','targetFat','phase','ageYears','heightCm','estimateWeight','formulaSex','activity'];
 const mode=()=>s.journeyMode==='berry'?'berry':'classic';
 const config=()=>s.journeySettings?.[mode()]||{};
-function load(){const c=config();$('adultConfirm').checked=c.adult===true;$('adultFields').hidden=!$('adultConfirm').checked;for(const k of fields)$(k).value=c[k]??(k==='phase'?'maintain':k==='activity'?'1.2':'');$('estimateResult').textContent='';$('recommendResult').textContent='';$('journeyStatus').textContent='';checkTarget();}
+function load(){$('applyEstimate').hidden=true;const c=config();$('adultConfirm').checked=c.adult===true;$('adultFields').hidden=!$('adultConfirm').checked;for(const k of fields)$(k).value=c[k]??(k==='phase'?'maintain':k==='activity'?'1.2':'');$('estimateResult').textContent='';$('recommendResult').textContent='';$('journeyStatus').textContent='';checkTarget();}
 function store(c){s.journeySettings={...s.journeySettings,[mode()]:c};save();}
 function checkTarget(){
  const out=$('targetSafety'), a=Number($('ageYears').value), h=Number($('heightCm').value)/100,w=Number($('estimateWeight').value),t=Number($('targetWeight').value);
@@ -16,7 +16,7 @@ for(const k of ['ageYears','heightCm','estimateWeight','targetWeight'])$(k).addE
 $('adultConfirm').onchange=()=>{if(!$('adultConfirm').checked){store({});load()}else{ store({...config(),adult:true});$('adultFields').hidden=false; }};
 $('saveJourney').onclick=()=>{if(!$('adultConfirm').checked)return;if($('targetWeight').value&&!checkTarget()){$('journeyStatus').textContent='Bitte Zielgewicht überprüfen oder leer lassen.';return;}let c={adult:true,autoMacros:config().autoMacros};for(const k of fields){if(!$(k).checkValidity()){ $(k).reportValidity();return;}c[k]=k==='phase'?$(k).value:$(k).value===''?null:Number($(k).value);}if(!c.targetWeight&&config().targetWeight){for(const k of ['targetProtein','targetCarbs','targetFat']){if(c.autoMacros&&Number(c[k])===Number(c.autoMacros[k])){c[k]=null;$(k).value='';}}if(s.autoGoal&&s.autoGoal.mode===mode()&&s.goal===s.autoGoal.value){s.goal=0;$('goal').value='';s.autoGoal=null;}c.autoMacros=null;}store(c);$('journeyStatus').textContent='Gespeichert.';};
 $('estimateBtn').onclick=()=>{
- const out=$('estimateResult'), ids=['ageYears','heightCm','estimateWeight','formulaSex','activity'];
+ $('applyEstimate').hidden=true; const out=$('estimateResult'), ids=['ageYears','heightCm','estimateWeight','formulaSex','activity'];
  if(!$('adultConfirm').checked||ids.some(k=>!$(k).value||!$(k).checkValidity())){out.textContent='Bitte Alter, Größe, Gewicht, Formelvariante und Aktivität vollständig eingeben.';return;}
  const [a,h,w,f,p]=ids.map(k=>Number($(k).value));
  if(a<18){out.textContent='Keine automatische Schätzung für Minderjährige.';return;}
@@ -26,10 +26,14 @@ $('estimateBtn').onclick=()=>{
  const eligible=changing&&checkTarget()&&bmi>=18.5&&bmi<=30&&Number($('targetWeight').value)>0&&(mode()==='classic'?Number($('targetWeight').value)>w:Number($('targetWeight').value)<w);
  const kcal=Math.round((maintenance+(eligible?(mode()==='classic'?200:-200):0))/50)*50;
  if(!Number.isFinite(kcal)||kcal<1600||kcal>6000){out.textContent='Keine passende allgemeine Schätzung möglich. Bitte fachlich beraten lassen.';return;}
- const protein=Math.round(kcal*.20/4),fat=Math.round(kcal*.30/9),carbs=Math.round((kcal-protein*4-fat*9)/4);
+ const protein=Math.round(w*1.2),fat=Math.round(kcal*.30/9),carbs=Math.round((kcal-protein*4-fat*9)/4);
+ const snapshot=JSON.stringify(fields.map(k=>$(k).value)); const selectedMode=mode();
+ out.textContent=`Unverbindliche Schätzung: ${kcal} kcal pro Tag (Erhaltung ca. ${Math.round(maintenance/50)*50} kcal). ${eligible?'Mit Anpassung um 200 kcal.':'Ohne Gewichtsanpassung.'} Aktivität beeinflusst die Schätzung stark. Eiweiß: ${protein} g · Fett: ${fat} g · Kohlenhydrate: ${carbs} g. Kein Pflichtziel. Bisherige Ziele bleiben bis zur Übernahme erhalten.`;
+ $('applyEstimate').hidden=false; $('applyEstimate').onclick=()=>{if(mode()!==selectedMode||!$('adultConfirm').checked||snapshot!==JSON.stringify(fields.map(k=>$(k).value))){out.textContent='Angaben geändert. Bitte erneut schätzen.';$('applyEstimate').hidden=true;return;}
  $('goal').value=kcal;$('targetProtein').value=protein;$('targetFat').value=fat;$('targetCarbs').value=carbs;
  s.goal=kcal;s.autoGoal={mode:mode(),value:kcal};const c={...config(),adult:true,autoMacros:{targetProtein:protein,targetFat:fat,targetCarbs:carbs},targetProtein:protein,targetFat:fat,targetCarbs:carbs};for(const k of fields){if(k.startsWith('target')&&k!=='targetWeight')continue;c[k]=k==='targetWeight'&&!checkTarget()?null:$(k).value;}store(c);
- out.textContent=`Schätzung: ${kcal} kcal · ${protein} g Eiweiß · ${fat} g Fett · ${carbs} g Kohlenhydrate. ${eligible?'Modusspezifische Orientierung.':'Erhaltungsbedarf.'} ${changing&&!eligible?'Gewichtsänderungsziel nicht berücksichtigt; bitte fachlich prüfen. ':''}Werte übernommen und manuell änderbar.`;
+ out.textContent=`Schätzung: ${kcal} kcal · ${protein} g Eiweiß · ${fat} g Fett · ${carbs} g Kohlenhydrate. ${eligible?'Modusspezifische Orientierung.':'Erhaltungsbedarf.'} ${changing&&!eligible?'Gewichtsänderungsziel nicht berücksichtigt; bitte fachlich prüfen. ':''}Werte übernommen und manuell änderbar.`; $('applyEstimate').hidden=true;
+ };
 };
 function drawProgress(){const root=$('goalProgress');root.replaceChildren();const c=config(),d=day();for(const [k,label,target,color] of [['protein','Eiweiß',c.targetProtein,'#6599d5'],['carbs','Kohlenhydrate',c.targetCarbs,'#a18bd0'],['fat','Fett',c.targetFat,'#d8a44c']]){const n=d.entries.reduce((a,e)=>a+(Number(e[k])||0)*(Number(e.grams)||0)/100,0),t=Number(target),pct=t>0?Math.max(0,Math.min(100,n/t*100)):0;const item=el('div','');item.className='macro-item';const ring=el('div','');ring.className='macro-ring';ring.style.setProperty('--macro-color',color);ring.style.setProperty('--macro-pct',pct+'%');const inner=el('div','');inner.className='macro-inner';inner.append(el('strong',fmt(n)+' g'+(d.entries.some(e=>e[k]==null)?' *':'')),el('small',t>0?'von '+fmt(t)+' g':'kein Ziel'));ring.append(inner);item.append(ring,el('strong',label),el('small',t>0?(n>=t?'Richtwert erreicht':fmt(t-n)+' g Differenz'):'Optional'));root.append(item);}if(d.entries.some(e=>['protein','carbs','fat'].some(k=>e[k]==null)))root.append(el('small','* Nährwerte teilweise unbekannt.'));}
 $('openGoals').onclick=()=>{const panel=$('journeySettings');panel.open=true;panel.scrollIntoView({block:'start',behavior:'smooth'});panel.querySelector('summary').focus({preventScroll:true});};
