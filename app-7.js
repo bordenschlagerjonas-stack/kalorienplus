@@ -1,4 +1,5 @@
 (()=>{'use strict';
+document.getElementById('openCostumeShop').addEventListener('click',()=>document.getElementById('costumeShopSection').scrollIntoView({block:'start',behavior:'smooth'}));
 for(const id of ['portion','meal','phase','formulaSex','activity']){
  const select=document.getElementById(id);if(!select)continue;
  const group=document.createElement('div');group.className='choiceButtons';group.setAttribute('role','group');group.setAttribute('aria-label',select.parentElement.firstChild?.textContent?.trim()||id);select.after(group);select.hidden=true;select.tabIndex=-1;
