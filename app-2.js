@@ -77,8 +77,8 @@ for(let c of Object.keys(categories)){let b=el('button',c);b.type='button';b.cla
 $('search').addEventListener('input',()=>{for(let b of $('browse').children)b.setAttribute('aria-pressed','false')});
 
 function drawWeek(){let rows=[];let end=new Date($('day').value+'T12:00:00');for(let i=6;i>=0;i--){let t=new Date(end);t.setDate(t.getDate()-i);let k=date(t),v=(s.days[k]?.entries||[]).reduce((a,e)=>a+e.kcal*e.grams/100,0);rows.push([t.toLocaleDateString('de-AT',{weekday:'short'}),Math.round(v)])}let max=Math.max(1,...rows.map(x=>x[1]));$('week').replaceChildren(...rows.map(([n,v])=>{let b=el('div','');b.append(el('span',String(v)));let bar=el('i','');bar.style.height=(v/max*85)+'px';b.append(bar,el('span',n));return b}))}
-let editing=null;function editEntry(e){openAdd(e.meal);editing=e;for(let k of ['name','grams','kcal','protein','carbs','fat'])$(k).value=e[k];setupPortions();updateFavorite();$('food').querySelector('[type=submit]').textContent='Änderungen speichern';$('name').focus()}
-$('addDialog').addEventListener('close',()=>{editing=null;$('food').querySelector('[type=submit]').textContent='+ Eintragen'});
+let editing=null;function editEntry(e){openAdd(e.meal);editing=e;for(let k of ['name','grams','kcal','protein','carbs','fat'])$(k).value=e[k];setupPortions();updateFavorite();$('foodSubmit').textContent='Änderungen speichern';$('name').focus()}
+$('addDialog').addEventListener('close',()=>{editing=null;$('foodSubmit').textContent='+ Eintragen'});
 $('statsNav').onclick=()=>$('stats').scrollIntoView({behavior:'smooth'});
 $('shareApp').onclick=async()=>{if(location.protocol==='file:'){$('installNote').textContent='Teile die HTML-Datei oder veröffentliche die PWA, um einen Link zu teilen.';return}try{if(navigator.share)await navigator.share({title:'KalorienPlus',url:new URL('./',location.href).href});else{await navigator.clipboard.writeText(new URL('./',location.href).href);$('installNote').textContent='App-Link kopiert.'}}catch(e){if(e.name!=='AbortError')$('installNote').textContent='Link aus der Adressleiste kopieren.'}};
 
