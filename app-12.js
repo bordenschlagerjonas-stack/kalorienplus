@@ -144,6 +144,27 @@ Online-Suche läuft …|Searching online …|Ricerca online …|Recherche en lig
 Offline · Nur gespeicherte Lebensmittel.|Offline · Saved foods only.|Offline · Solo alimenti salvati.|Hors ligne · Aliments enregistrés uniquement.
 USDA API-Schlüssel (optional)|USDA API key (optional)|Chiave API USDA (facoltativa)|Clé API USDA (facultative)
 Schlüssel speichern|Save key|Salva chiave|Enregistrer la clé
+▤ Live-Barcode|▤ Live barcode|▤ Codice a barre dal vivo|▤ Code-barres en direct
+Kamera schließen|Close camera|Chiudi fotocamera|Fermer la caméra
+Strichcode waagrecht in den Rahmen halten. Abstand und Licht bei Bedarf ändern.|Hold the barcode horizontally in the frame. Adjust distance and lighting if needed.|Tieni il codice orizzontale nel riquadro. Regola distanza e luce se necessario.|Placez le code-barres horizontalement dans le cadre. Ajustez la distance et la lumière si nécessaire.
+Werte beziehen sich auf 100 g bzw. 100 ml.|Values refer to 100 g or 100 ml.|I valori si riferiscono a 100 g o 100 ml.|Les valeurs correspondent à 100 g ou 100 ml.
+Fotos bleiben lokal. Keine automatische Erkennung von Gerichten oder Kalorien. Sprache kann vom Browserdienst verarbeitet werden.|Photos stay on your device. No automatic meal or calorie recognition. Speech may be processed by the browser service.|Le foto restano sul dispositivo. Nessun riconoscimento automatico di piatti o calorie. La voce può essere elaborata dal browser.|Les photos restent sur l’appareil. Pas de reconnaissance automatique des plats ou des calories. La voix peut être traitée par le navigateur.
+560 Lebensmittel offline verfügbar (allgemeine Richtwerte, keine exakten Markenprodukte). Suche sofort beim Tippen, auch mit Tippfehlern und Synonymen. Online suchen lädt zusätzliche Markenprodukte. Neue Gerichte: teils USDA-Referenzwerte, sonst geschätzte Rezeptwerte. Online-Suche benötigt Internet und einen Browser, der externe Anfragen erlaubt.|560 foods available offline (general estimates, not exact branded products). Search as you type, with typo and synonym support. Online search adds branded products. New dishes use USDA reference values or recipe estimates. Online search requires internet and a browser allowing external requests.|560 alimenti disponibili offline (stime generali, non prodotti di marca esatti). Cerca durante la digitazione, anche con errori e sinonimi. La ricerca online aggiunge prodotti di marca. I nuovi piatti usano valori USDA o stime delle ricette. Serve Internet e un browser che consenta richieste esterne.|560 aliments disponibles hors ligne (estimations générales, non spécifiques aux marques). Recherche dès la saisie, avec fautes et synonymes. La recherche en ligne ajoute des produits de marque. Les nouveaux plats utilisent des références USDA ou des estimations. Internet et un navigateur autorisant les requêtes externes sont nécessaires.
+Geschätzte Portionsgewichte – bei Bedarf anpassen.|Estimated serving weights – adjust if needed.|Pesi delle porzioni stimati – modifica se necessario.|Poids des portions estimés – ajustez si nécessaire.
+Gramm direkt eingeben|Enter grams directly|Inserisci grammi direttamente|Saisir les grammes directement
+Änderungen speichern|Save changes|Salva modifiche|Enregistrer les modifications
+Open Food Facts derzeit nicht erreichbar.|Open Food Facts is currently unavailable.|Open Food Facts non è disponibile al momento.|Open Food Facts est actuellement indisponible.
+USDA derzeit nicht erreichbar oder Anfrage-Limit erreicht.|USDA unavailable or request limit reached.|USDA non disponibile o limite richieste raggiunto.|USDA indisponible ou limite de requêtes atteinte.
+Was hast du gegessen?|What did you eat?|Che cosa hai mangiato?|Qu’as-tu mangé ?
+z. B. 2 Semmeln|e.g. 2 bread rolls|es. 2 panini|p. ex. 2 petits pains
+Schließen|Close|Chiudi|Fermer
+Suchen|Search|Cerca|Rechercher
+Produkt|Product|Prodotto|Produit
+Eintragen|Add entry|Registra|Ajouter
+Weitere Produkte suchen|Find more products|Cerca altri prodotti|Rechercher plus de produits
+Bitte Produkt, Menge und Mahlzeit prüfen.|Please check the product, amount and meal.|Controlla prodotto, quantità e pasto.|Vérifiez le produit, la quantité et le repas.
+Keine lokalen Treffer.|No local results.|Nessun risultato locale.|Aucun résultat local.
+Keine Treffer. Du kannst das Lebensmittel selbst anlegen.|No results. You can create the food yourself.|Nessun risultato. Puoi creare l’alimento.|Aucun résultat. Vous pouvez créer l’aliment.
 Produktdaten von Open Food Facts, ODbL|Product data from Open Food Facts, ODbL|Dati dei prodotti di Open Food Facts, ODbL|Données produits d’Open Food Facts, ODbL`;
 const dictionary=new Map(rows.split('\n').map(l=>{const [de,en,it,fr]=l.split('|');return [de,{en,it,fr}];}));
 const settings=$('settings');const language=document.createElement('select');language.id='kpLanguage';for(const [v,n] of [['de','Deutsch'],['en','English'],['it','Italiano'],['fr','Français']])language.add(new Option(n,v));const langLabel=el('label','Sprache');langLabel.append(language);settings.querySelector('h2').after(langLabel);const langHint=el('small','Deutsch ist vollständig. Englisch, Italienisch und Französisch übersetzen die wichtigsten Bedienelemente; einige Texte bleiben Deutsch. Spracheingabe versteht Deutsch.');langLabel.after(langHint);
