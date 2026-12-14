@@ -1,6 +1,6 @@
 (()=>{'use strict';
-document.getElementById('openCostumeShop').addEventListener('click',()=>document.getElementById('costumeShopSection').scrollIntoView({block:'start',behavior:'smooth'}));
-for(const id of ['meal','phase','formulaSex','activity']){
+document.getElementById('openCostumeShop').addEventListener('click',()=>{showTab('petNav');const shop=document.getElementById('costumeShopSection');shop.hidden=false;for(let p=shop.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;requestAnimationFrame(()=>shop.scrollIntoView({block:'start',behavior:'smooth'}));});
+for(const id of ['meal','phase','formulaSex','activity','pace']){
  const select=document.getElementById(id);if(!select)continue;
  const group=document.createElement('div');group.className='choiceButtons';group.setAttribute('role','group');group.setAttribute('aria-label',select.parentElement.firstChild?.textContent?.trim()||id);select.after(group);select.hidden=true;select.tabIndex=-1;
  function sync(){const opts=Array.from(select.options);if(group.children.length!==opts.length||opts.some((o,i)=>group.children[i]?.textContent!==o.textContent)){group.replaceChildren();opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=o.textContent;b.onclick=()=>{select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));sync()};group.append(b)})}opts.forEach((o,i)=>group.children[i].setAttribute('aria-pressed',String(o.selected)))}
