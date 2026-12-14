@@ -10,12 +10,14 @@ function goalMessage(message,error=false){goalStatus.textContent=message;goalSta
 function validGoal(){const v=Number(goal.value);if(goal.validity.badInput||(goal.value!==''&&(!Number.isInteger(v)||v<1600||v>6000))){goalMessage('Kalorienziel muss zwischen 1600 und 6000 kcal liegen. Das bisherige Ziel bleibt erhalten.',true);$('journeyStatus').textContent='';return false;}return true;}
 window.kpValidateCalorieGoal=validGoal;
 goal.addEventListener('input',()=>{goalMessage('');$('journeyStatus').textContent='';validGoal();});
-goalBtn.onclick=()=>{if(!validGoal())return;const v=Number(goal.value);if(goal.value!==''&&(!$('adultConfirm').checked||Number($('ageYears').value)<18||!$('ageYears').checkValidity())){goalMessage('Persönliche Kalorienziele sind nur für Erwachsene verfügbar. Bitte Alter bestätigen.',true);return;}s.goal=goal.value===''?0:v;s.autoGoal=null;save();goalMessage(s.goal?'Gespeichert ✓':'Kalorienziel entfernt.');};
+goalBtn.onclick=()=>{if(!validGoal())return;const v=Number(goal.value);if(goal.value!==''&&(!$('adultConfirm').checked||Number($('ageYears').value)<18||!$('ageYears').checkValidity())){goalMessage('Persönliche Kalorienziele sind nur für Erwachsene verfügbar. Bitte Alter bestätigen.',true);return;}s.goal=goal.value===''?0:v;if(!s.goal){s.clearedModeGoals??={};s.clearedModeGoals[mode()]=true;}s.autoGoal=null;save();goalMessage(s.goal?'Gespeichert ✓':'Kalorienziel entfernt.');};
 $('saveJourney').addEventListener('click',e=>{if(!validGoal()){$('journeyStatus').textContent=goalStatus.textContent;goal.focus({preventScroll:true});goal.scrollIntoView({block:'center',behavior:'instant'});e.preventDefault();e.stopImmediatePropagation();}},true);
-// Keep separate calorie targets, preserving the old shared value as initial default.
-const mode=()=>s.journeyMode==='berry'?'berry':'classic';let last=mode();s.modeGoals??={classic:s.goal||0,berry:s.goal||0};for(const k of ['classic','berry'])if(s.modeGoals[k]&&(s.modeGoals[k]<1600||s.modeGoals[k]>6000))s.modeGoals[k]=0;s.goal=s.modeGoals[last]??0;$('goal').value=s.goal||'';const prior=render;render=function(){const now=mode();if(now!==last){s.modeGoals[last]=s.goal||0;s.goal=s.modeGoals[now]??0;last=now;$('goal').value=s.goal||'';}else s.modeGoals[now]=s.goal||0;prior();};
-// Save mode-specific goals before persistence, including on a mode switch.
-const oldSave=save;save=function(){const now=mode();if(now!==last){s.modeGoals[last]=s.goal||0;s.goal=s.modeGoals[now]??0;last=now;$('goal').value=s.goal||'';}s.modeGoals[now]=s.goal||0;oldSave();};
+// One shared calorie target; migrate old values once, preferring current valid target then Plus.
+const mode=()=>s.journeyMode==='berry'?'berry':'classic';
+const validTarget=v=>Number.isInteger(Number(v))&&Number(v)>=1600&&Number(v)<=6000;
+if(!s.sharedCalorieGoalVersion){s.goal=[s.goal,s.modeGoals?.classic,s.modeGoals?.berry].find(validTarget)||0;s.goal=Number(s.goal);s.sharedCalorieGoalVersion=1;}
+function syncGoal(){s.goal=validTarget(s.goal)?Number(s.goal):0;s.modeGoals={classic:s.goal,berry:s.goal};s.clearedModeGoals={};}
+const prior=render;render=function(){syncGoal();prior();};const oldSave=save;save=function(){syncGoal();oldSave();};syncGoal();$('goal').value=s.goal||'';
 document.body.append($('undoDelete'));const nav=document.querySelector('.bottomnav');if(nav&&typeof ResizeObserver!=='undefined')new ResizeObserver(()=>document.documentElement.style.setProperty('--nav-height',nav.offsetHeight+'px')).observe(nav);
 // Explicit reusable meal templates, saved locally.
 const title=$('recipeName'),btn=$('recipeSave'),meal=$('recipeMeal'),list=$('recipeList'),status=$('recipeStatus');

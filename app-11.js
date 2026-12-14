@@ -8,6 +8,21 @@ function checksum(code){return /^\d+$/.test(code)&&[...code].reverse().reduce((a
 function decodeBits(b){const n=b.length,left=n===95?6:4,mid=3+left*7;if(b.slice(0,3)!=='101'||b.slice(mid,mid+5)!=='01010'||b.slice(-3)!=='101')return '';let a='',p='',r='';for(let i=0;i<left;i++){let t=b.slice(3+i*7,10+i*7),v=L.indexOf(t);if(v>=0){a+=v;p+='L';}else if(n===95&&(v=G.indexOf(t))>=0){a+=v;p+='G';}else return '';}for(let i=0;i<left;i++){const v=R.indexOf(b.slice(mid+5+i*7,mid+12+i*7));if(v<0)return '';r+=v;}const first=parity.indexOf(p),code=n===95?(first<0?'':first+a+r):a+r;return checksum(code)?code:'';}
 function scanLine(values){let lo=255,hi=0;for(const v of values){lo=Math.min(lo,v);hi=Math.max(hi,v);}if(hi-lo<45)return '';for(const f of [.4,.5,.6]){let threshold=lo+(hi-lo)*f,runs=[],last=-1;for(let i=0;i<values.length;i++){let bit=values[i]<threshold?1:0;if(bit!==last){runs.push({bit,x:i});last=bit;}}runs.push({bit:2,x:values.length});for(let i=0;i<runs.length-43;i++){if(runs[i].bit!==1)continue;for(const [count,n] of [[59,95],[43,67]]){if(i+count>=runs.length)continue;const start=runs[i].x,end=runs[i+count].x,w=(end-start)/n;if(w<1.1)continue;let bits='';for(let k=0;k<count;k++){const a=runs[i+k],len=(runs[i+k+1].x-a.x)/w,m=Math.round(len);if(m<1||m>4||Math.abs(m-len)>.8){bits='';break;}bits+=String(a.bit).repeat(m);}if(bits.length!==n)continue;const code=decodeBits(bits)||decodeBits([...bits].reverse().join(''));if(code)return code;}}}return '';}
 window.kpDecodeScanline=scanLine;
+// Reuse the local checksum-validated decoder on still images, including rotated codes.
+window.kpDecodePhoto=async function(image,active=()=>true){
+ const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;if(!w||!h)return '';
+ const c=document.createElement('canvas'),cx=c.getContext('2d',{willReadFrequently:true});if(!cx)return '';
+ const counts=new Map();
+ for(const angle of [0,90,-12,12,78,102,-25,25,65,115,45,135]){
+  if(!active())return '';const scale=Math.min(1,2400/Math.max(w,h)),a=angle*Math.PI/180,cs=Math.abs(Math.cos(a)),sn=Math.abs(Math.sin(a));
+  c.width=Math.ceil((w*cs+h*sn)*scale);c.height=Math.ceil((w*sn+h*cs)*scale);cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);cx.save();cx.translate(c.width/2,c.height/2);cx.rotate(a);cx.drawImage(image,-w*scale/2,-h*scale/2,w*scale,h*scale);cx.restore();
+  const data=cx.getImageData(0,0,c.width,c.height).data,step=Math.max(1,Math.floor(c.height/100));
+  for(let y=Math.floor(step/2);y<c.height;y+=step){const row=new Uint8Array(c.width);for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;row[x]=Math.round((data[i]+data[i+1]+data[i+2])/3);}const code=scanLine(row);if(code){const n=(counts.get(code)||0)+1;counts.set(code,n);if(n>=2)return code;}}
+  await new Promise(resolve=>setTimeout(resolve,0));
+ }
+ return '';
+};
+
 const camPanel=el('div','');camPanel.id='liveScanner';camPanel.hidden=true;const video=document.createElement('video');video.autoplay=true;video.muted=true;video.playsInline=true;const frame=el('div','');frame.className='kpCameraFrame';frame.append(video);const hint=el('p','Strichcode waagrecht in den Rahmen halten. Abstand und Licht bei Bedarf ändern.');const stopBtn=button('Kamera schließen',()=>stop());camPanel.append(frame,hint,stopBtn);q('photoPanel').before(camPanel);q('photoEntry').after(button('▤ Live-Barcode',start));
 const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});let stream=null,run=0,timer,detector=null;let lastCode='',hits=0;
 function stop(){run++;clearTimeout(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;camPanel.hidden=true;}
