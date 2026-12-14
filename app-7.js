@@ -1,5 +1,5 @@
 (()=>{'use strict';
-document.getElementById('openCostumeShop').addEventListener('click',()=>{showTab('petNav');const shop=document.getElementById('costumeShopSection');shop.hidden=false;for(let p=shop.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;requestAnimationFrame(()=>shop.scrollIntoView({block:'start',behavior:'smooth'}));});
+document.getElementById('openCostumeShop').addEventListener('click',()=>{if(document.querySelector('main').dataset.page!=='petNav')showTab('petNav');const shop=document.getElementById('costumeShopSection');shop.hidden=false;for(let p=shop.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;requestAnimationFrame(()=>shop.scrollIntoView({block:'start',behavior:'smooth'}));});
 for(const id of ['meal','phase','formulaSex','activity','pace']){
  const select=document.getElementById(id);if(!select)continue;
  const group=document.createElement('div');group.className='choiceButtons';group.setAttribute('role','group');group.setAttribute('aria-label',select.parentElement.firstChild?.textContent?.trim()||id);select.after(group);select.hidden=true;select.tabIndex=-1;
